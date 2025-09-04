@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Lớp học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgb(0,0,0);
+            background-color: rgba(0,0,0,0.4);
+            padding-top: 60px;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+
+    <div class="container mx-auto bg-white p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">Quản lý Lớp học</h1>
+
+        <!-- Form để thêm lớp học mới -->
+        <div class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Thêm Lớp học mới</h2>
+            <form id="add-class-form" class="space-y-4">
+                <div>
+                    <label for="class_id" class="block text-sm font-medium text-gray-700">Mã lớp</label>
+                    <input type="text" id="class_id" name="class_id" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="lecturer_name" class="block text-sm font-medium text-gray-700">Tên giảng viên</label>
+                    <input type="text" id="lecturer_name" name="lecturer_name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="subject_name" class="block text-sm font-medium text-gray-700">Tên Môn học</label>
+                    <input type="text" id="subject_name" name="subject_name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="class_name" class="block text-sm font-medium text-gray-700">Tên Lớp (VD: 23IT, 22AV)</label>
+                    <input type="text" id="class_name" name="class_name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="schedule" class="block text-sm font-medium text-gray-700">Thời gian</label>
+                    <input type="text" id="schedule" name="schedule" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700">Trạng thái</label>
+                    <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                        <option value="Đang diễn ra">Đang diễn ra</option>
+                        <option value="Đã kết thúc">Đã kết thúc</option>
+                        <option value="Đã hủy">Đã hủy</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 ease-in-out">Thêm Lớp học</button>
+            </form>
+        </div>
+
+        <!-- Bảng hiển thị danh sách lớp học -->
+        <div class="overflow-x-auto rounded-lg shadow-sm border border-gray-200">
+            <h2 class="text-xl font-semibold mb-4 p-4 bg-gray-50 text-gray-700">Danh sách Lớp học</h2>
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mã lớp</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên giảng viên</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Môn học</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tên Lớp</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Thời gian</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trạng thái</th>
+                        <th scope="col" class="relative px-6 py-3"><span class="sr-only">Hành động</span></th>
+                    </tr>
+                </thead>
+                <tbody id="class-list" class="bg-white divide-y divide-gray-200">
+                    <!-- Dữ liệu lớp học sẽ được chèn vào đây -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal cho chức năng chỉnh sửa -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 class="text-xl font-semibold mb-4 text-gray-700">Chỉnh sửa Lớp học</h2>
+            <form id="edit-class-form" class="space-y-4">
+                <input type="hidden" id="edit_class_id" name="class_id">
+                <div>
+                    <label for="edit_lecturer_name" class="block text-sm font-medium text-gray-700">Tên giảng viên</label>
+                    <input type="text" id="edit_lecturer_name" name="lecturer_name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="edit_subject_name" class="block text-sm font-medium text-gray-700">Tên Môn học</label>
+                    <input type="text" id="edit_subject_name" name="subject_name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="edit_class_name" class="block text-sm font-medium text-gray-700">Tên Lớp</label>
+                    <input type="text" id="edit_class_name" name="class_name" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="edit_schedule" class="block text-sm font-medium text-gray-700">Thời gian</label>
+                    <input type="text" id="edit_schedule" name="schedule" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                </div>
+                <div>
+                    <label for="edit_status" class="block text-sm font-medium text-gray-700">Trạng thái</label>
+                    <select id="edit_status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2 border">
+                        <option value="Đang diễn ra">Đang diễn ra</option>
+                        <option value="Đã kết thúc">Đã kết thúc</option>
+                        <option value="Đã hủy">Đã hủy</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 ease-in-out">Lưu thay đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const API_BASE_URL = 'http://localhost:3000/api/classes';
+            const classList = document.getElementById('class-list');
+            const addForm = document.getElementById('add-class-form');
+            const editModal = document.getElementById('edit-modal');
+            const editForm = document.getElementById('edit-class-form');
+            let currentClassId = null;
+
+            // Lấy và hiển thị danh sách lớp học
+            const fetchClasses = async () => {
+                try {
+                    const response = await fetch(API_BASE_URL);
+                    const classes = await response.json();
+                    classList.innerHTML = '';
+                    if (Array.isArray(classes)) {
+                        classes.forEach(cls => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${cls.class_id}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${cls.lecturer_name}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${cls.subject_name}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${cls.class_name}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${cls.schedule}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${cls.status}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <button class="text-indigo-600 hover:text-indigo-900 mx-2" onclick="openEditModal('${cls.class_id}')">Sửa</button>
+                                    <button class="text-red-600 hover:text-red-900 mx-2" onclick="deleteClass('${cls.class_id}')">Xóa</button>
+                                </td>
+                            `;
+                            classList.appendChild(row);
+                        });
+                    } else {
+                        console.error('API did not return an array:', classes);
+                    }
+                } catch (error) {
+                    console.error('Error fetching classes:', error);
+                }
+            };
+        
+            // Xử lý form thêm lớp học mới
+            addForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const newClass = {
+                    class_id: document.getElementById('class_id').value,
+                    lecturer_name: document.getElementById('lecturer_name').value,
+                    subject_name: document.getElementById('subject_name').value,
+                    class_name: document.getElementById('class_name').value,
+                    schedule: document.getElementById('schedule').value,
+                    status: document.getElementById('status').value
+                };
+                try {
+                    const response = await fetch(API_BASE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newClass),
+                    });
+                    if (response.ok) {
+                        alert('Thêm lớp học thành công!');
+                        addForm.reset();
+                        fetchClasses();
+                    } else {
+                        const errorData = await response.json();
+                        alert('Lỗi: ' + (errorData.error || 'Không thể thêm lớp học.'));
+                    }
+                } catch (error) {
+                    console.error('Error adding class:', error);
+                    alert('Lỗi khi kết nối đến server.');
+                }
+            });
+        
+            // Hàm mở modal chỉnh sửa và điền dữ liệu
+            window.openEditModal = async (class_id) => {
+                currentClassId = class_id;
+                try {
+                    const response = await fetch(`${API_BASE_URL}/${class_id}`);
+                    const cls = await response.json();
+                    if (cls) {
+                        document.getElementById('edit_class_id').value = cls.class_id;
+                        document.getElementById('edit_lecturer_name').value = cls.lecturer_name;
+                        document.getElementById('edit_subject_name').value = cls.subject_name;
+                        document.getElementById('edit_class_name').value = cls.class_name;
+                        document.getElementById('edit_schedule').value = cls.schedule;
+                        document.getElementById('edit_status').value = cls.status;
+                        editModal.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Error fetching class for edit:', error);
+                }
+            };
+
+            // Hàm đóng modal
+            window.closeModal = () => {
+                editModal.style.display = 'none';
+            };
+
+            // Xử lý form chỉnh sửa
+            editForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const updatedClass = {
+                    lecturer_name: document.getElementById('edit_lecturer_name').value,
+                    subject_name: document.getElementById('edit_subject_name').value,
+                    class_name: document.getElementById('edit_class_name').value,
+                    schedule: document.getElementById('edit_schedule').value,
+                    status: document.getElementById('edit_status').value
+                };
+                try {
+                    const response = await fetch(`${API_BASE_URL}/${currentClassId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updatedClass),
+                    });
+                    if (response.ok) {
+                        alert('Cập nhật lớp học thành công!');
+                        closeModal();
+                        fetchClasses();
+                    } else {
+                        const errorData = await response.json();
+                        alert('Lỗi: ' + (errorData.error || 'Không thể cập nhật lớp học.'));
+                    }
+                } catch (error) {
+                    console.error('Error updating class:', error);
+                    alert('Lỗi khi kết nối đến server.');
+                }
+            });
+        
+            // Hàm xóa lớp học
+            window.deleteClass = async (class_id) => {
+                if (confirm('Bạn có chắc chắn muốn xóa lớp học này không?')) {
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/${class_id}`, {
+                            method: 'DELETE',
+                        });
+                        if (response.ok) {
+                            alert('Xóa lớp học thành công!');
+                            fetchClasses();
+                        } else {
+                            const errorData = await response.json();
+                            alert('Lỗi: ' + (errorData.error || 'Không thể xóa lớp học.'));
+                        }
+                    } catch (error) {
+                        console.error('Error deleting class:', error);
+                        alert('Lỗi khi kết nối đến server.');
+                    }
+                }
+            };
+        
+            // Lần đầu tải trang
+            fetchClasses();
+        });
+    </script>
+</body>
+</html>
